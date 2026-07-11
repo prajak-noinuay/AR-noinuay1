@@ -1,0 +1,783 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>THAI vs. ZOMBIES: ภารกิจตรรกะระดับภาษา</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Itim&family=Mitr:wght@300;400;500;600&display=swap" rel="stylesheet">
+
+    <style>
+        /* === CSS Variables & Base Styles === */
+        :root {
+            --wood-light: #d2a679;
+            --wood-dark: #8B4513;
+            --wood-shadow: #5c2e0b;
+            --grass-light: #7ec850;
+            --grass-dark: #5a9e32;
+            --sky-top: #87CEEB;
+            --sky-bottom: #E0F6FF;
+            --night-top: #1a1a2e;
+            --night-bottom: #16213e;
+        }
+
+        body {
+            font-family: 'Mitr', sans-serif;
+            background: linear-gradient(to bottom, var(--sky-top), var(--sky-bottom));
+            margin: 0;
+            padding: 0;
+            min-height: 100vh;
+            overflow-x: hidden;
+            user-select: none;
+        }
+
+        h1, h2, h3, h4, .font-heading {
+            font-family: 'Itim', cursive;
+        }
+
+        /* === UI Components (PvZ Parody Style) === */
+        .wooden-board {
+            background-color: var(--wood-light);
+            background-image: repeating-linear-gradient(
+                45deg,
+                transparent,
+                transparent 10px,
+                rgba(139, 69, 19, 0.1) 10px,
+                rgba(139, 69, 19, 0.1) 20px
+            );
+            border: 6px solid var(--wood-dark);
+            border-radius: 16px;
+            box-shadow: 0px 8px 0px var(--wood-shadow), inset 0 0 15px rgba(0,0,0,0.3);
+            color: #3e1f00;
+        }
+
+        .wooden-btn {
+            background-color: var(--wood-light);
+            border: 4px solid var(--wood-dark);
+            border-radius: 12px;
+            box-shadow: 0px 6px 0px var(--wood-shadow);
+            color: #3e1f00;
+            font-family: 'Itim', cursive;
+            font-size: 1.5rem;
+            transition: all 0.1s ease;
+            cursor: pointer;
+            text-transform: uppercase;
+        }
+
+        .wooden-btn:active {
+            transform: translateY(6px);
+            box-shadow: 0px 0px 0px var(--wood-shadow);
+        }
+
+        .red-btn {
+            background-color: #ef4444;
+            border-color: #991b1b;
+            box-shadow: 0px 6px 0px #7f1d1d;
+            color: white;
+        }
+
+        .green-btn {
+            background-color: #22c55e;
+            border-color: #166534;
+            box-shadow: 0px 6px 0px #14532d;
+            color: white;
+        }
+
+        /* === Animations === */
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-20px); }
+        }
+        .animate-bounce-slow { animation: bounce 2s infinite; }
+
+        @keyframes blink {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.5; transform: scale(0.95); }
+        }
+        .animate-blink { animation: blink 1.5s infinite; }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-10px); }
+            75% { transform: translateX(10px); }
+        }
+        .animate-shake { animation: shake 0.4s; }
+
+        /* === Layouts === */
+        .grass-bg {
+            background-color: var(--grass-light);
+            background-image: 
+                linear-gradient(45deg, var(--grass-dark) 25%, transparent 25%, transparent 75%, var(--grass-dark) 75%, var(--grass-dark)),
+                linear-gradient(45deg, var(--grass-dark) 25%, transparent 25%, transparent 75%, var(--grass-dark) 75%, var(--grass-dark));
+            background-size: 40px 40px;
+            background-position: 0 0, 20px 20px;
+            border: 8px solid #3f6212;
+            border-radius: 12px;
+        }
+
+        /* === Flowchart Elements === */
+        .fc-node {
+            background: white;
+            border: 4px solid black;
+            padding: 10px 20px;
+            border-radius: 20px;
+            text-align: center;
+            font-weight: bold;
+            position: relative;
+            z-index: 10;
+            max-width: 250px;
+            margin: 0 auto;
+        }
+        .fc-start-end { border-radius: 50px; background: #fef08a; }
+        .fc-process { border-radius: 8px; background: #bae6fd; }
+        .fc-decision { transform: perspective(100px) rotateX(10deg); background: #fbcfe8; border-radius: 4px;}
+        .fc-io { transform: skewX(-15deg); background: #d9f99d; border-radius: 4px;}
+        
+        .fc-blank-slot {
+            background: #4b5563; /* Dirt color */
+            border: 4px dashed #9ca3af;
+            color: #d1d5db;
+            cursor: pointer;
+            min-height: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 8px;
+        }
+
+        .fc-arrow-down {
+            width: 4px;
+            height: 30px;
+            background: black;
+            margin: 0 auto;
+            position: relative;
+        }
+        .fc-arrow-down::after {
+            content: '▼';
+            position: absolute;
+            bottom: -12px;
+            left: -5px;
+            font-size: 14px;
+            color: black;
+        }
+
+        /* Tree Diagram CSS */
+        .tree-diagram ul { padding-top: 20px; position: relative; transition: all 0.5s; display: flex; justify-content: center;}
+        .tree-diagram li { float: left; text-align: center; list-style-type: none; position: relative; padding: 20px 5px 0 5px; transition: all 0.5s; }
+        .tree-diagram li::before, .tree-diagram li::after { content: ''; position: absolute; top: 0; right: 50%; border-top: 3px solid #3e1f00; width: 50%; height: 20px; }
+        .tree-diagram li::after { right: auto; left: 50%; border-left: 3px solid #3e1f00; }
+        .tree-diagram li:only-child::after, .tree-diagram li:only-child::before { display: none; }
+        .tree-diagram li:only-child { padding-top: 0; }
+        .tree-diagram li:first-child::before, .tree-diagram li:last-child::after { border: 0 none; }
+        .tree-diagram li:last-child::before { border-right: 3px solid #3e1f00; border-radius: 0 5px 0 0; }
+        .tree-diagram li:first-child::after { border-radius: 5px 0 0 0; }
+        .tree-diagram ul ul::before { content: ''; position: absolute; top: 0; left: 50%; border-left: 3px solid #3e1f00; width: 0; height: 20px; }
+        .tree-diagram li div { border: 3px solid #3e1f00; padding: 10px; border-radius: 10px; background-color: white; display: inline-block; font-weight: bold; }
+
+        /* Modal Night Theme */
+        .modal-night {
+            background: linear-gradient(to bottom, var(--night-top), var(--night-bottom));
+            border: 6px solid #475569;
+            position: relative;
+            overflow: hidden;
+        }
+        .modal-fence {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 40px;
+            background-image: repeating-linear-gradient(90deg, #8B4513, #8B4513 20px, #5c2e0b 20px, #5c2e0b 22px);
+            border-top: 4px solid #3e1f00;
+        }
+
+        /* === Print Styles === */
+        @media print {
+            body { background: white; margin: 0; padding: 0; }
+            #app-container > div:not(#certificate-screen) { display: none !important; }
+            #certificate-screen { display: block !important; position: absolute; top: 0; left: 0; width: 100%; height: 100vh; background: none; }
+            .no-print { display: none !important; }
+            .wooden-board { box-shadow: none; border: 4px solid black; background: white !important; }
+        }
+    </style>
+</head>
+<body>
+
+<div id="app-container" class="relative w-full h-full min-h-screen flex flex-col items-center p-4">
+
+    <!-- ==================== 1. HOME SCREEN ==================== -->
+    <div id="home-screen" class="flex flex-col items-center justify-center w-full max-w-4xl h-[90vh] text-center">
+        <!-- Logo -->
+        <div class="relative mb-12">
+            <h1 class="text-6xl md:text-8xl font-heading text-white tracking-widest" style="text-shadow: 4px 4px 0 #000, -2px -2px 0 #000, 2px -2px 0 #000, -2px 2px 0 #000;">
+                <span class="text-green-400">SYSTEM</span> <span class="text-3xl md:text-5xl">vs.</span> <span class="text-purple-500">BUILDER</span>
+            </h1>
+            <p class="font-heading text-2xl md:text-3xl text-yellow-300 mt-2" style="text-shadow: 2px 2px 0 #000;">ภารกิจตรรกะระดับภาษา</p>
+        </div>
+
+        <!-- Mascots -->
+        <div class="flex justify-between w-full max-w-2xl px-8 mb-12">
+            <div class="text-8xl animate-bounce-slow">🪴</div>
+            <div class="text-8xl animate-bounce-slow" style="animation-delay: 1s;">🧟</div>
+        </div>
+
+        <!-- Buttons -->
+        <div class="flex flex-col md:flex-row gap-6">
+            <button onclick="uiLogic.showScreen('lesson-screen')" class="wooden-btn px-8 py-4 text-white bg-blue-500 hover:bg-blue-600">
+                📖 คู่มือการเรียนรู้
+            </button>
+            <button onclick="gameLogic.startGame()" class="wooden-btn px-12 py-4 text-white green-btn">
+                🎮 PLAY!
+            </button>
+        </div>
+    </div>
+
+    <!-- ==================== 2. LESSON SCREEN ==================== -->
+    <div id="lesson-screen" class="hidden w-full max-w-6xl h-full flex flex-col">
+        <div class="flex justify-between items-center mb-4">
+            <h2 class="text-4xl font-heading text-white" style="text-shadow: 2px 2px 0 #000;">คู่มือปราบซอมบี้ (ระดับภาษา)</h2>
+            <button onclick="uiLogic.showScreen('home-screen')" class="wooden-btn px-4 py-2 text-sm">🏠 กลับ</button>
+        </div>
+
+        <div class="flex flex-col md:flex-row gap-4 h-[75vh]">
+            <!-- Sidebar -->
+            <div class="wooden-board w-full md:w-1/4 p-4 flex flex-col gap-2 overflow-y-auto">
+                <button onclick="uiLogic.switchTab(0)" id="tab-btn-0" class="wooden-btn px-2 py-2 text-sm text-left bg-yellow-200">🌳 ภาพรวมระบบ</button>
+                <button onclick="uiLogic.switchTab(1)" id="tab-btn-1" class="wooden-btn px-2 py-2 text-sm text-left">⌨️ หน่วยรับข้อมูล</button>
+                <button onclick="uiLogic.switchTab(2)" id="tab-btn-2" class="wooden-btn px-2 py-2 text-sm text-left">🧠 CPU</button>
+                <button onclick="uiLogic.switchTab(3)" id="tab-btn-3" class="wooden-btn px-2 py-2 text-sm text-left">💾 หน่วยความจำ</button>
+                <button onclick="uiLogic.switchTab(4)" id="tab-btn-4" class="wooden-btn px-2 py-2 text-sm text-left">🖥️ หน่วยแสดงผล</button>
+            </div>
+
+            <!-- Content -->
+            <div class="wooden-board w-full md:w-3/4 p-6 bg-white overflow-y-auto" id="lesson-content">
+                <!-- Content injected by JS -->
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== 3. GAME SCREEN ==================== -->
+    <div id="game-screen" class="hidden w-full max-w-6xl flex flex-col h-full">
+        <!-- HUD -->
+        <div class="wooden-board p-3 mb-4 flex justify-between items-center bg-yellow-100">
+            <div class="font-heading text-2xl flex items-center gap-2">
+                ด่าน: <span id="level-display" class="text-red-600">1/5</span>
+                <span class="text-sm bg-gray-200 px-2 py-1 rounded ml-2" id="level-type-display">Sequence</span>
+            </div>
+            <div class="font-heading text-3xl flex items-center gap-2 text-yellow-600" style="text-shadow: 1px 1px 0 #000;">
+                ☀️ <span id="score-display">0</span>
+            </div>
+        </div>
+
+        <!-- Gameplay Layout -->
+        <div class="flex flex-1 gap-4 min-h-[60vh]">
+            <!-- Left Bar (Plants) -->
+            <div class="w-16 md:w-24 bg-green-800 rounded-lg border-4 border-black flex flex-col items-center py-4 gap-4" id="plant-bar">
+                <div class="text-3xl md:text-4xl animate-bounce-slow">🌳</div>
+                <div class="text-3xl md:text-4xl">🪴</div>
+                <div class="text-3xl md:text-4xl">🌻</div>
+            </div>
+
+            <!-- Center Grass (Flowchart Area) -->
+            <div class="flex-1 grass-bg p-4 flex flex-col items-center justify-center overflow-y-auto relative" id="flowchart-container">
+                <!-- Flowchart injected here -->
+            </div>
+
+            <!-- Right Bar (Zombies) -->
+            <div class="w-16 md:w-24 bg-gray-800 rounded-lg border-4 border-black flex flex-col items-center py-4 gap-4" id="zombie-bar">
+                <div class="text-3xl md:text-4xl animate-bounce-slow" style="animation-delay: 0.5s;">🧟</div>
+                <div class="text-3xl md:text-4xl">🧟‍♀️</div>
+                <div class="text-3xl md:text-4xl">🧠</div>
+            </div>
+        </div>
+        
+        <div class="mt-4 text-center">
+            <button onclick="gameLogic.quitGame()" class="wooden-btn px-6 py-2 text-sm bg-red-400">🏳️ ยอมแพ้</button>
+        </div>
+    </div>
+
+    <!-- ==================== 4. END / CERTIFICATE SCREEN ==================== -->
+    <div id="end-screen" class="hidden w-full max-w-3xl flex flex-col items-center mt-10">
+        <div class="wooden-board p-8 w-full text-center bg-yellow-50 relative" id="certificate-content">
+            <div class="text-6xl mb-4">🏆</div>
+            <h2 class="font-heading text-4xl text-green-700 mb-2">ผ่านภารกิจปราบซอมบี้!</h2>
+            <h3 class="text-2xl mb-6">ผู้เชี่ยวชาญด้านตรรกะและระดับภาษา</h3>
+            
+            <p class="text-xl mb-2">ได้รับพลังแสงแดดสะสม:</p>
+            <div class="font-heading text-5xl text-yellow-600 mb-6">☀️ <span id="final-score">2000</span></div>
+            
+            <div class="no-print mt-6 p-4 bg-gray-100 rounded-lg">
+                <label class="block text-lg mb-2">กรอกชื่อเพื่อรับเกียรติบัตร:</label>
+                <input type="text" id="player-name" class="w-full p-2 border-2 border-gray-400 rounded mb-4 text-center text-xl" placeholder="ชื่อ-นามสกุล">
+                <div class="flex justify-center gap-4">
+                    <button onclick="uiLogic.printCertificate()" class="wooden-btn green-btn px-6 py-2">🖨️ พิมพ์เกียรติบัตร</button>
+                    <button onclick="uiLogic.showScreen('home-screen')" class="wooden-btn px-6 py-2 bg-blue-400 text-white">🏠 หน้าหลัก</button>
+                </div>
+            </div>
+
+            <!-- Print Only Section -->
+            <div class="hidden print:block mt-10 text-2xl">
+                มอบให้แก่: <span id="print-name" class="font-bold border-b-2 border-dotted border-black min-w-[200px] inline-block">........................................</span>
+                <br><br>
+                <p class="text-lg text-gray-600">ออกโดย: ศูนย์บัญชาการต้านซอมบี้ด้วยภาษาไทย</p>
+                <div class="absolute bottom-4 left-4 text-4xl">🌻</div>
+                <div class="absolute bottom-4 right-4 text-4xl">🪴</div>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<!-- ==================== MODALS ==================== -->
+<!-- Choice Modal -->
+<div id="choice-modal" class="hidden fixed inset-0 bg-black bg-opacity-70 z-50 flex items-center justify-center p-4">
+    <div class="wooden-board modal-night w-full max-w-lg p-6 pb-12 text-center text-white">
+        <h3 class="font-heading text-2xl mb-6 text-yellow-300">เลือกระดับภาษาเพื่อวางแผนผังงาน!</h3>
+        <div id="choice-container" class="flex flex-col gap-4 relative z-10">
+            <!-- Choices injected here -->
+        </div>
+        <div class="modal-fence"></div>
+        <div class="absolute bottom-2 right-4 text-3xl animate-bounce-slow">🧟</div>
+        <div class="absolute bottom-2 left-4 text-3xl animate-bounce-slow" style="animation-delay: 1s;">🧟‍♀️</div>
+        <button onclick="uiLogic.closeModals()" class="mt-8 bg-gray-600 text-white px-4 py-1 rounded-full text-sm hover:bg-gray-500 relative z-10">❌ ปิด</button>
+    </div>
+</div>
+
+<!-- Feedback Modal -->
+<div id="feedback-modal" class="hidden fixed inset-0 bg-black bg-opacity-70 z-50 flex items-center justify-center p-4">
+    <div id="feedback-box" class="wooden-board w-full max-w-md p-8 text-center animate-shake">
+        <div id="feedback-icon" class="text-6xl mb-4">🌻</div>
+        <h3 id="feedback-title" class="font-heading text-3xl mb-2">ถูกต้อง!</h3>
+        <p id="feedback-desc" class="text-xl mb-6 text-gray-700">ได้รับพลังแสงแดด +100</p>
+        <button onclick="gameLogic.handleFeedbackClose()" id="feedback-btn" class="wooden-btn green-btn px-8 py-2">ทำต่อไป ➔</button>
+    </div>
+</div>
+
+
+<!-- ==================== JAVASCRIPT ==================== -->
+<script>
+    /* ==========================================
+       STATE MANAGEMENT
+       ========================================== */
+    const state = {
+        currentScreen: 'home-screen',
+        currentTab: 0,
+        currentLevel: 0,
+        score: 0,
+        playerName: '',
+        isAnswering: false
+    };
+
+    /* ==========================================
+       DATA (LESSON & GAME LEVELS)
+       ========================================== */
+    const lessonData = [
+        {
+            title: "ภาพรวมระบบคอมพิวเตอร์",
+            content: `
+                <div class="tree-diagram mb-8">
+                    <ul>
+                        <li>
+                            <div>💻 ระบบคอมพิวเตอร์</div>
+                            <ul>
+                                <li>
+                                    <div>ฮาร์ดแวร์ (Hardware)</div>
+                                    <ul>
+                                        <li><div>CPU</div></li>
+                                        <li><div>Memory</div></li>
+                                        <li><div>I/O</div></li>
+                                    </ul>
+                                </li>
+                                <li>
+                                    <div>ซอฟต์แวร์ (Software)</div>
+                                    <ul>
+                                        <li><div>System OS</div></li>
+                                        <li><div>Application</div></li>
+                                    </ul>
+                                </li>
+                            </ul>
+                        </li>
+                    </ul>
+                </div>
+                <p class="text-center text-lg text-gray-700">แผนภาพแสดงองค์ประกอบหลักของระบบคอมพิวเตอร์</p>
+            `
+        },
+        {
+            title: "⌨️ หน่วยรับข้อมูล (Input)",
+            content: `<p class="text-xl mb-4">ทำหน้าที่รับข้อมูลและคำสั่งจากผู้ใช้เข้าสู่ระบบคอมพิวเตอร์</p>
+                      <ul class="list-disc pl-6 space-y-2 text-lg text-gray-700">
+                        <li><b>อุปกรณ์หลัก:</b> คีย์บอร์ด (Keyboard), เมาส์ (Mouse)</li>
+                        <li><b>อุปกรณ์อื่นๆ:</b> ไมโครโฟน (Microphone), สแกนเนอร์ (Scanner), เซ็นเซอร์ (Sensor)</li>
+                      </ul>`
+        },
+        {
+            title: "🧠 หน่วยประมวลผลกลาง (CPU)",
+            content: `<p class="text-xl mb-4">สมองของคอมพิวเตอร์ ทำหน้าที่ประมวลผลข้อมูลตามคำสั่ง</p>
+                      <ul class="list-disc pl-6 space-y-2 text-lg text-gray-700">
+                        <li><b>วงจรการทำงาน (Machine Cycle):</b></li>
+                        <li>1. <b>Fetch:</b> รับคำสั่งจากหน่วยความจำ</li>
+                        <li>2. <b>Decode:</b> ถอดรหัสคำสั่งว่าต้องทำอะไร</li>
+                        <li>3. <b>Execute:</b> ประมวลผลและปฏิบัติตามคำสั่ง</li>
+                      </ul>`
+        },
+        {
+            title: "💾 หน่วยความจำ (Memory)",
+            content: `<p class="text-xl mb-4">ทำหน้าที่เก็บข้อมูลและโปรแกรมที่กำลังทำงานหรือเก็บไว้ถาวร</p>
+                      <ul class="list-disc pl-6 space-y-2 text-lg text-gray-700">
+                        <li><b>หน่วยความจำหลัก:</b> RAM (ข้อมูลหายเมื่อไฟดับ), ROM (ข้อมูลถาวร)</li>
+                        <li><b>หน่วยความจำรอง:</b> HDD (ฮาร์ดดิสก์แบบจานหมุน), SSD (ฮาร์ดดิสก์แบบชิป เร็วมาก)</li>
+                      </ul>`
+        },
+        {
+            title: "🖥️ หน่วยแสดงผล (Output)",
+            content: `<p class="text-xl mb-4">ทำหน้าที่แสดงผลลัพธ์ที่ได้จากการประมวลผลให้ผู้ใช้รับรู้</p>
+                      <ul class="list-disc pl-6 space-y-2 text-lg text-gray-700">
+                        <li><b>อุปกรณ์แสดงผลภาพ:</b> จอภาพ (Monitor), โปรเจคเตอร์ (Projector)</li>
+                        <li><b>อุปกรณ์แสดงผลเสียง/สิ่งพิมพ์:</b> ลำโพง (Speaker), เครื่องพิมพ์ (Printer)</li>
+                      </ul>`
+        }
+    ];
+
+    // ผสมผสาน Flowchart Logic (Sequence, Condition, Loop) เข้ากับ การวิเคราะห์ระดับภาษา
+    const levelsData = [
+        {
+            id: 1, type: "sequence", label: "ด่าน 1: ภาษาระดับพิธีการ",
+            context: "ลำดับการกล่าวเปิดงานพระราชพิธี",
+            flow: [
+                { type: "start", text: "เริ่มพิธี" },
+                { type: "process", text: "ประธานเดินขึ้นแท่น" },
+                { type: "blank", id: "ans" },
+                { type: "end", text: "จบการกล่าวรายงาน" }
+            ],
+            choices: ["กล่าวด้วยภาษาระดับพิธีการ", "กล่าวด้วยภาษาระดับทางการ", "กล่าวด้วยภาษาระดับกันเอง"],
+            answer: "กล่าวด้วยภาษาระดับพิธีการ"
+        },
+        {
+            id: 2, type: "sequence", label: "ด่าน 2: ภาษาระดับทางการ",
+            context: "ขั้นตอนการร่างหนังสือราชการ",
+            flow: [
+                { type: "start", text: "เริ่มร่างหนังสือ" },
+                { type: "blank", id: "ans" },
+                { type: "process", text: "ตรวจสอบความถูกต้อง" },
+                { type: "end", text: "ส่งหนังสือ" }
+            ],
+            choices: ["ใช้ภาษาระดับกึ่งทางการ", "ใช้ภาษาระดับทางการ", "ใช้ภาษาระดับไม่เป็นทางการ"],
+            answer: "ใช้ภาษาระดับทางการ"
+        },
+        {
+            id: 3, type: "condition", label: "ด่าน 3: ภาษาระดับกึ่งทางการ",
+            context: "การบรรยายในห้องเรียน",
+            flow: {
+                start: { type: "start", text: "อธิบายบทเรียน" },
+                decision: { type: "decision", text: "ต้องการให้นักเรียนมีส่วนร่วม?" },
+                pathTrue: { type: "blank", id: "ans" },
+                pathFalse: { type: "process", text: "ใช้ภาษาระดับทางการ (บรรยายทางเดียว)" }
+            },
+            choices: ["สลับใช้ภาษาระดับกึ่งทางการ", "ใช้ภาษาระดับพิธีการ", "ใช้ภาษาระดับกันเอง"],
+            answer: "สลับใช้ภาษาระดับกึ่งทางการ"
+        },
+        {
+            id: 4, type: "loop", label: "ด่าน 4: ภาษาระดับไม่เป็นทางการ",
+            context: "การคุยแชทกลุ่มเพื่อน",
+            flow: {
+                start: { type: "start", text: "เปิดแชทกลุ่ม" },
+                loopProcess: { type: "process", text: "พิมพ์ข้อความคุยเล่น" },
+                decision: { type: "decision", text: "เพื่อนเข้าใจที่สื่อสาร?" },
+                pathTrue: { type: "process", text: "คุยต่อ" },
+                pathFalse: { type: "blank", id: "ans" }, // Loop back action
+                endCondition: "แยกย้ายไปนอน?"
+            },
+            choices: ["อธิบายใหม่ด้วยภาษาระดับทางการ", "เปลี่ยนเป็นภาษาระดับพิธีการ", "อธิบายซ้ำด้วยภาษาไม่เป็นทางการ"],
+            answer: "อธิบายซ้ำด้วยภาษาไม่เป็นทางการ"
+        },
+        {
+            id: 5, type: "condition", label: "ด่าน 5: ภาษาระดับกันเอง & Smart Home",
+            context: "การสั่งงานระบบ Smart Home เซ็นเซอร์แสงด้วยเสียง",
+            flow: {
+                start: { type: "start", text: "เดินเข้าห้องมืด" },
+                decision: { type: "decision", text: "เซ็นเซอร์แสงทำงานอัตโนมัติ?" },
+                pathTrue: { type: "process", text: "ไฟเปิดเอง (Output)" },
+                pathFalse: { type: "blank", id: "ans" }
+            },
+            choices: ["ตะโกนสั่ง AI: 'เปิดไฟสิวะ!' (ระดับกันเอง)", "สั่ง AI: 'ขอความกรุณาเปิดไฟ' (ระดับทางการ)", "สั่ง AI: 'โปรดเปิดแสงสว่าง' (ระดับกึ่งทางการ)"],
+            answer: "ตะโกนสั่ง AI: 'เปิดไฟสิวะ!' (ระดับกันเอง)"
+        }
+    ];
+
+    /* ==========================================
+       UI & RENDER LOGIC
+       ========================================== */
+    const uiLogic = {
+        showScreen: (screenId) => {
+            ['home-screen', 'lesson-screen', 'game-screen', 'end-screen'].forEach(id => {
+                document.getElementById(id).classList.add('hidden');
+            });
+            document.getElementById(screenId).classList.remove('hidden');
+            
+            if (screenId === 'lesson-screen') uiLogic.switchTab(0);
+        },
+
+        switchTab: (index) => {
+            state.currentTab = index;
+            // Update buttons
+            for(let i=0; i<5; i++) {
+                const btn = document.getElementById(`tab-btn-${i}`);
+                if(i === index) {
+                    btn.classList.add('bg-yellow-200');
+                    btn.classList.remove('bg-white');
+                } else {
+                    btn.classList.remove('bg-yellow-200');
+                    btn.classList.add('bg-white');
+                }
+            }
+            // Render content
+            const contentDiv = document.getElementById('lesson-content');
+            const data = lessonData[index];
+            contentDiv.innerHTML = `
+                <h3 class="font-heading text-3xl mb-6 text-green-800 border-b-2 border-green-200 pb-2">${data.title}</h3>
+                ${data.content}
+            `;
+        },
+
+        openChoiceModal: (choices, correctAnswer) => {
+            const container = document.getElementById('choice-container');
+            container.innerHTML = '';
+            
+            // Shuffle choices
+            const shuffled = [...choices].sort(() => Math.random() - 0.5);
+
+            shuffled.forEach(choice => {
+                const btn = document.createElement('button');
+                btn.className = 'wooden-btn red-btn w-full p-4 text-left flex items-center gap-4 hover:bg-red-600 bg-red-500 text-white text-lg';
+                btn.innerHTML = `<span class="text-3xl">🪴</span> <span>${choice}</span>`;
+                btn.onclick = () => gameLogic.checkAnswer(choice, correctAnswer);
+                container.appendChild(btn);
+            });
+
+            document.getElementById('choice-modal').classList.remove('hidden');
+        },
+
+        closeModals: () => {
+            document.getElementById('choice-modal').classList.add('hidden');
+            document.getElementById('feedback-modal').classList.add('hidden');
+        },
+
+        showFeedback: (isCorrect) => {
+            uiLogic.closeModals();
+            const modal = document.getElementById('feedback-modal');
+            const box = document.getElementById('feedback-box');
+            const icon = document.getElementById('feedback-icon');
+            const title = document.getElementById('feedback-title');
+            const desc = document.getElementById('feedback-desc');
+            const btn = document.getElementById('feedback-btn');
+
+            modal.classList.remove('hidden');
+            box.className = 'wooden-board w-full max-w-md p-8 text-center animate-shake'; // reset classes
+
+            if (isCorrect) {
+                icon.textContent = '🌻';
+                title.textContent = 'ถูกต้อง! ยอดเยี่ยม';
+                title.className = 'font-heading text-3xl mb-2 text-green-600';
+                desc.textContent = 'ได้รับพลังแสงแดด +100';
+                btn.className = 'wooden-btn green-btn px-8 py-2 mt-4';
+                btn.textContent = 'ทำต่อไป ➔';
+                box.classList.add('bg-green-50');
+            } else {
+                icon.textContent = '🧠';
+                title.textContent = 'ซอมบี้บุก! ตอบผิด';
+                title.className = 'font-heading text-3xl mb-2 text-red-600';
+                desc.textContent = 'ตรรกะผิดพลาด ลองวิเคราะห์ใหม่อีกครั้ง';
+                btn.className = 'wooden-btn red-btn px-8 py-2 mt-4';
+                btn.textContent = 'ลองใหม่ ↺';
+                box.classList.add('bg-red-50');
+            }
+        },
+
+        renderFlowchart: (levelData) => {
+            const container = document.getElementById('flowchart-container');
+            container.innerHTML = `<h3 class="font-heading text-xl bg-white px-4 py-1 rounded-full mb-4 border-2 border-black absolute top-2 left-2 z-20 shadow-md">Context: ${levelData.context}</h3>`;
+            
+            let html = '<div class="flex flex-col items-center mt-10">';
+
+            if (levelData.type === 'sequence') {
+                levelData.flow.forEach((node, index) => {
+                    if (node.type === 'start' || node.type === 'end') {
+                        html += `<div class="fc-node fc-start-end">${node.text}</div>`;
+                    } else if (node.type === 'process') {
+                        html += `<div class="fc-node fc-process">${node.text}</div>`;
+                    } else if (node.type === 'blank') {
+                        html += `<div class="fc-blank-slot animate-blink w-[200px]" onclick="uiLogic.openChoiceModal(${JSON.stringify(levelData.choices).replace(/"/g, '&quot;')}, '${levelData.answer}')">กดเพื่อเลือกคำตอบ <br> (วางผังงาน)</div>`;
+                    }
+                    if (index < levelData.flow.length - 1) html += `<div class="fc-arrow-down"></div>`;
+                });
+            } 
+            else if (levelData.type === 'condition') {
+                const f = levelData.flow;
+                html += `
+                    <div class="fc-node fc-start-end">${f.start.text}</div>
+                    <div class="fc-arrow-down"></div>
+                    <div class="fc-node fc-decision">${f.decision.text}</div>
+                    <div class="flex justify-center w-full mt-4 relative">
+                        <!-- Connecting lines -->
+                        <div class="absolute w-[200px] border-t-4 border-black top-[-16px] z-0"></div>
+                        <div class="flex w-[300px] justify-between z-10 text-sm font-bold relative top-[-30px]">
+                            <span class="bg-white px-1">ใช่ (True)</span>
+                            <span class="bg-white px-1">ไม่ใช่ (False)</span>
+                        </div>
+                    </div>
+                    <div class="flex gap-8 mt-[-10px]">
+                        <div class="flex flex-col items-center">
+                            <div class="fc-arrow-down mb-2"></div>
+                            ${f.pathTrue.type === 'blank' ? 
+                                `<div class="fc-blank-slot animate-blink w-[150px]" onclick="uiLogic.openChoiceModal(${JSON.stringify(levelData.choices).replace(/"/g, '&quot;')}, '${levelData.answer}')">เลือกคำตอบ</div>` : 
+                                `<div class="fc-node fc-process">${f.pathTrue.text}</div>`
+                            }
+                        </div>
+                        <div class="flex flex-col items-center">
+                            <div class="fc-arrow-down mb-2"></div>
+                            ${f.pathFalse.type === 'blank' ? 
+                                `<div class="fc-blank-slot animate-blink w-[150px]" onclick="uiLogic.openChoiceModal(${JSON.stringify(levelData.choices).replace(/"/g, '&quot;')}, '${levelData.answer}')">เลือกคำตอบ</div>` : 
+                                `<div class="fc-node fc-process">${f.pathFalse.text}</div>`
+                            }
+                        </div>
+                    </div>
+                `;
+            }
+            else if (levelData.type === 'loop') {
+                 const f = levelData.flow;
+                 html += `
+                    <div class="fc-node fc-start-end">${f.start.text}</div>
+                    <div class="fc-arrow-down"></div>
+                    
+                    <div class="relative flex flex-col items-center border-4 border-dashed border-blue-400 p-4 rounded-xl bg-blue-50 bg-opacity-50">
+                        <div class="absolute top-0 right-[-30px] h-full border-r-4 border-t-4 border-b-4 border-blue-600 w-[30px] rounded-r-xl z-0"></div>
+                        <div class="absolute top-[10px] right-[-15px] text-blue-600 text-2xl z-10">↑</div>
+                        
+                        ${f.loopProcess.type === 'blank' ? 
+                            `<div class="fc-blank-slot animate-blink w-[200px]" onclick="uiLogic.openChoiceModal(${JSON.stringify(levelData.choices).replace(/"/g, '&quot;')}, '${levelData.answer}')">เลือกคำตอบ</div>` : 
+                            `<div class="fc-node fc-process">${f.loopProcess.text}</div>`
+                        }
+                        
+                        <div class="fc-arrow-down"></div>
+                        <div class="fc-node fc-decision">${f.decision.text}</div>
+                        
+                        <div class="flex gap-4 mt-2">
+                            <div class="flex flex-col items-center">
+                                <span class="text-xs font-bold bg-white px-1 relative z-10">ใช่ (True)</span>
+                                <div class="fc-arrow-down mb-2 h-[10px]"></div>
+                                ${f.pathTrue.type === 'blank' ? 
+                                    `<div class="fc-blank-slot animate-blink w-[120px] text-sm" onclick="uiLogic.openChoiceModal(${JSON.stringify(levelData.choices).replace(/"/g, '&quot;')}, '${levelData.answer}')">เลือกคำตอบ</div>` : 
+                                    `<div class="fc-node fc-process text-sm p-1">${f.pathTrue.text}</div>`
+                                }
+                            </div>
+                            <div class="flex flex-col items-center">
+                                <span class="text-xs font-bold bg-white px-1 relative z-10">ไม่ใช่ (False)</span>
+                                <div class="fc-arrow-down mb-2 h-[10px]"></div>
+                                ${f.pathFalse.type === 'blank' ? 
+                                    `<div class="fc-blank-slot animate-blink w-[120px] text-sm" onclick="uiLogic.openChoiceModal(${JSON.stringify(levelData.choices).replace(/"/g, '&quot;')}, '${levelData.answer}')">เลือกคำตอบ</div>` : 
+                                    `<div class="fc-node fc-process text-sm p-1">${f.pathFalse.text}</div>`
+                                }
+                            </div>
+                        </div>
+                        <div class="mt-4 text-sm font-bold text-blue-800 bg-white px-2 rounded border border-blue-800">Check: ${f.endCondition}</div>
+                    </div>
+                    
+                    <div class="fc-arrow-down"></div>
+                    <div class="fc-node fc-start-end">จบ</div>
+                 `;
+            }
+
+            html += '</div>';
+            container.innerHTML += html;
+        },
+
+        updateHUD: () => {
+            document.getElementById('level-display').textContent = `${state.currentLevel + 1}/${levelsData.length}`;
+            document.getElementById('level-type-display').textContent = levelsData[state.currentLevel].type.toUpperCase();
+            document.getElementById('score-display').textContent = state.score;
+        },
+
+        printCertificate: () => {
+            const nameInput = document.getElementById('player-name').value;
+            if(!nameInput.trim()) {
+                // custom fallback alert inside UI if needed, but simple focus works
+                document.getElementById('player-name').focus();
+                document.getElementById('player-name').placeholder = "กรุณากรอกชื่อก่อนพิมพ์!";
+                return;
+            }
+            document.getElementById('print-name').textContent = nameInput;
+            window.print();
+        }
+    };
+
+    /* ==========================================
+       GAME LOGIC
+       ========================================== */
+    const gameLogic = {
+        startGame: () => {
+            state.currentLevel = 0;
+            state.score = 0;
+            uiLogic.showScreen('game-screen');
+            gameLogic.loadLevel();
+        },
+
+        loadLevel: () => {
+            if (state.currentLevel >= levelsData.length) {
+                gameLogic.endGame();
+                return;
+            }
+            uiLogic.updateHUD();
+            uiLogic.renderFlowchart(levelsData[state.currentLevel]);
+        },
+
+        checkAnswer: (selected, correct) => {
+            state.isAnswering = true;
+            if (selected === correct) {
+                state.score += 100;
+                uiLogic.showFeedback(true);
+            } else {
+                uiLogic.showFeedback(false);
+            }
+            uiLogic.updateHUD();
+        },
+
+        handleFeedbackClose: () => {
+            uiLogic.closeModals();
+            if (state.isAnswering) {
+                const btnText = document.getElementById('feedback-btn').textContent;
+                if (btnText.includes('ทำต่อไป')) {
+                    // Correct answer, go to next level
+                    state.currentLevel++;
+                    gameLogic.loadLevel();
+                } else {
+                    // Wrong answer, stay on same level (reset blank slot visually handled by not changing level)
+                }
+                state.isAnswering = false;
+            }
+        },
+
+        endGame: () => {
+            uiLogic.showScreen('end-screen');
+            document.getElementById('final-score').textContent = state.score;
+        },
+        
+        quitGame: () => {
+            state.currentLevel = levelsData.length; // force end
+            gameLogic.endGame();
+        }
+    };
+
+    // Init
+    window.onload = () => {
+        // Pre-load logic if needed
+    };
+
+</script>
+</body>
+</html>
